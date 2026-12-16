@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1312 780 178 198" width="178" height="198">
+  <title>Resmi Göster (tag)</title>
+  <defs>
+    <linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="1414" y1="796" x2="1392" y2="966">
+      <stop offset="0" stop-color="#f3dfc9"/>
+      <stop offset="0.6" stop-color="#f1dbc4"/>
+      <stop offset="1" stop-color="#ebd2b6"/>
+    </linearGradient>
+    <filter id="aged" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <clipPath id="tag"><polygon points="1369.5,790.5 1463,801.5 1479,831 1454.5,969 1323,958.5 1353,806"/></clipPath>
+  </defs>
+  <polygon points="1369.5,790.5 1463,801.5 1479,831 1454.5,969 1323,958.5 1353,806" fill="url(#paper)" stroke="#e7cdb0" stroke-width="1" stroke-linejoin="round"/>
+  <g clip-path="url(#tag)">
+    <polygon points="1369.5,790.5 1463,801.5 1479,831 1454.5,969 1323,958.5 1353,806" fill="none" stroke="#c9a782" stroke-opacity="0.55" stroke-width="6" stroke-linejoin="round" filter="url(#aged)"/>
+  </g>
+  <path d="M1414.5 790 L1416 807" stroke="#a7843f" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="1416.5" cy="812" r="5.2" fill="#6e2a1c"/>
+  <circle cx="1416.5" cy="812" r="3.1" fill="#2b0c07"/>
+</svg>

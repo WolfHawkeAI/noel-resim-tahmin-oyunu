@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="53.73 322 226.53 76" width="226.53" height="76">
+  <title>Yeni Resim (backing)</title>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#edcfad"/>
+      <stop offset="1" stop-color="#f2d8ba"/>
+    </linearGradient>
+    <linearGradient id="fadeV" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.08" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.15" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.74" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.97" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fadeH" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="0.07" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.93" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="mv" maskUnits="userSpaceOnUse" x="53.73" y="322" width="226.53" height="76">
+      <rect x="53.73" y="322" width="226.53" height="76" fill="url(#fadeV)"/>
+    </mask>
+    <mask id="mh" maskUnits="userSpaceOnUse" x="53.73" y="322" width="226.53" height="76">
+      <rect x="53.73" y="322" width="226.53" height="76" fill="url(#fadeH)"/>
+    </mask>
+  </defs>
+  <g mask="url(#mh)">
+    <rect mask="url(#mv)" x="53.73" y="322" width="226.53" height="76" fill="url(#paper)"/>
+  </g>
+</svg>

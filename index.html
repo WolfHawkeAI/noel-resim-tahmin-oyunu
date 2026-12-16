@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gizli Resmi Tahmin Et! - Noel Oyunu</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="playfield is-loading" id="playfield">
+      <img class="photo-backdrop" id="photo-backdrop" alt="" draggable="false">
+      <img class="photo" id="photo" alt="Gizli resim" draggable="false">
+      <div class="covers" id="covers"></div>
+      <p class="playfield-message" id="playfield-message" hidden></p>
+    </div>
+
+    <button type="button" class="art-button art-button--yeni" id="btn-new" aria-label="Yeni Resim">
+      <img class="art-button__backing" src="img/buttons/yeni-resim-bg.svg" alt="" draggable="false">
+      <img class="art-button__ink" src="img/buttons/yeni-resim.svg" alt="" draggable="false">
+    </button>
+
+    <button type="button" class="art-button art-button--resmi" id="btn-reveal" aria-label="Resmi Göster">
+      <img class="art-button__backing" src="img/buttons/resmi-goster-bg.svg" alt="" draggable="false">
+      <img class="art-button__ink" src="img/buttons/resmi-goster.svg" alt="" draggable="false">
+    </button>
+
+    <div class="dialog-backdrop" id="confirm" hidden>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text">
+        <p class="dialog__text" id="confirm-text">Resmi tahmin ettin mi? Sonucu görmeye hazır mısın?</p>
+        <div class="dialog__actions">
+          <button type="button" class="dialog__button dialog__button--yes" id="confirm-yes">Evet</button>
+          <button type="button" class="dialog__button dialog__button--no" id="confirm-no">Hayır</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="img/photos.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

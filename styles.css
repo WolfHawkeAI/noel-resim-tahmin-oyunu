@@ -1,0 +1,262 @@
+/* Gizli Resmi Tahmin Et - one stage locked to the 1536x1024 background.
+   Every overlay is a percentage of the stage; text sizes use cqw (1% of the stage width). */
+
+@font-face {
+  font-family: "Itim";
+  src: url("fonts/itim.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --cover-red: #aa1b17;
+  --gold-glow: #f8cf7a;   /* lit star at the top of the signpost: warm gold of its arms */
+  --gold-core: #faefc6;   /* the same star's pale glowing center */
+  --ink: #21160d;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #120b08;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+/* ------------------------------------------------------------------ stage */
+
+.stage {
+  position: relative;
+  width: min(100vw, 150vh);
+  aspect-ratio: 3 / 2;
+  max-height: 100vh;
+  overflow: hidden;
+  container-type: inline-size;
+  background: url("img/arkaplan.jpg") center / 100% 100% no-repeat;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage img {
+  -webkit-user-drag: none;
+}
+
+/* -------------------------------------------------------------- playfield */
+
+/* Measured to the outer rim of the painted card block (stage px 340-1220 x 223-771),
+   a few px larger than the board.png crop, so no painted rim peeks out. */
+.playfield {
+  position: absolute;
+  left: 22.1354%;
+  top: 21.7773%;
+  width: 57.2917%;
+  height: 53.5156%;
+  overflow: hidden;
+  border-radius: 0.4cqw;
+}
+
+.photo-backdrop,
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Fills the bars around an uncropped photo so the painted cards never show. */
+.photo-backdrop {
+  object-fit: cover;
+  transform: scale(1.15);
+  filter: blur(1.6cqw) brightness(0.55) saturate(1.1);
+}
+
+.photo {
+  object-fit: contain;
+}
+
+/* Nothing of a round shows until its photo has loaded and its covers are built.
+   Meanwhile the painted cards of the background show through. */
+.playfield.is-loading .photo-backdrop,
+.playfield.is-loading .photo,
+.playfield.is-loading .covers {
+  visibility: hidden;
+}
+
+.covers {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 6), 1fr);
+  grid-template-rows: repeat(4, 1fr);
+}
+
+.cover {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  /* Opaque fallback under the painted face, so the photo never peeks through. */
+  background-color: var(--cover-red);
+  background-repeat: no-repeat;
+  cursor: pointer;
+  transition: opacity 0.45s ease, filter 0.15s ease;
+}
+
+.cover:hover {
+  filter: brightness(1.12);
+}
+
+.cover.is-gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.playfield-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 4cqw;
+  text-align: center;
+  font-family: "Itim", sans-serif;
+  font-size: 2.4cqw;
+  line-height: 1.35;
+  color: #fff6e6;
+  background: rgba(110, 18, 14, 0.9);
+}
+
+/* ---------------------------------------------------- painted-in buttons */
+
+.art-button {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.art-button img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.art-button__ink {
+  transition: filter 0.25s ease;
+}
+
+/* Tight halo in the star's pale core, then its warm gold, so the glow
+   still reads on the light parchment and tag paper. */
+.art-button:hover .art-button__ink {
+  filter:
+    drop-shadow(0 0 0.1cqw var(--gold-core))
+    drop-shadow(0 0 0.3cqw var(--gold-glow))
+    drop-shadow(0 0 0.8cqw var(--gold-glow));
+}
+
+/* Boxes match the SVG viewBoxes, in stage pixels / 1536 x 1024. */
+.art-button--yeni {          /* over the red star on the parchment */
+  left: 3.4983%;
+  top: 31.4453%;
+  width: 14.7482%;
+  height: 7.4219%;
+}
+
+.art-button--resmi {         /* over the gift tag */
+  left: 85.4167%;
+  top: 76.1719%;
+  width: 11.5885%;
+  height: 19.3359%;
+}
+
+/* -------------------------------------------------- confirmation dialog */
+
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 10, 6, 0.55);
+}
+
+.dialog {
+  width: 40cqw;
+  padding: 2.6cqw 3cqw 2.4cqw;
+  border-radius: 1cqw;
+  text-align: center;
+  font-family: "Itim", sans-serif;
+  color: var(--ink);
+  background: linear-gradient(#f6e7cd, #edd6b4);
+  box-shadow:
+    inset 0 0 0 0.25cqw #c9a477,
+    0 1.2cqw 3cqw rgba(0, 0, 0, 0.5);
+}
+
+.dialog__text {
+  margin: 0 0 2.2cqw;
+  font-size: 2.3cqw;
+  line-height: 1.35;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: center;
+  gap: 2cqw;
+}
+
+/* Rounded rectangles like the painted cover cards. */
+.dialog__button {
+  min-width: 11cqw;
+  padding: 0.8cqw 2cqw;
+  border: 0.15cqw solid;
+  border-radius: 0.6cqw;
+  font: inherit;
+  font-size: 2.2cqw;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.dialog__button:hover {
+  filter: brightness(1.12);
+}
+
+.dialog__button--yes {       /* red like the cover cards */
+  color: #fff;
+  border-color: rgba(255, 214, 196, 0.55);
+  background: radial-gradient(ellipse at 35% 30%, #c8291f, #aa1b17 55%, #8a1310);
+  text-shadow: 0 0.1cqw 0.2cqw rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.35);
+}
+
+.dialog__button--no {        /* brown like the signpost wood */
+  color: #f6e6c6;
+  border-color: #3b2211;
+  background:
+    repeating-linear-gradient(177deg,
+      rgba(255, 230, 190, 0.06) 0 0.12cqw,
+      transparent 0.12cqw 0.55cqw),
+    linear-gradient(#7d4d2c, #5b361b);
+  text-shadow: 0 0.1cqw 0.2cqw rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.35);
+}
