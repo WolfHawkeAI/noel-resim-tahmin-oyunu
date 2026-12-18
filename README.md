@@ -6,7 +6,7 @@ Static HTML/CSS/JS with no build step and no backend. Works from a web server or
 
 ## Photos
 
-Put photos (`.jpg`, `.jpeg`, `.png`, `.webp`) in `img/pics/`. Use lowercase ASCII names with hyphens, e.g. `galata-kulesi.webp`. Photos are never cropped; the grid adapts to each photo's shape.
+Put photos (`.jpg`, `.jpeg`, `.png`, `.webp`) in `img/pics/`. Use lowercase ASCII names with hyphens, e.g. `galata-kulesi.webp`. Photos are never cropped; the grid adapts to each photo's shape. Every photo is shown once before any repeats; reloading the page starts over.
 
 - **On nginx with autoindex** (below): new photos appear at the next **Yeni Resim**.
 - **Opened from disk, or nginx without autoindex:** run an update script (below), then reload.

@@ -85,11 +85,23 @@ If every square is already uncovered, **Resmi Göster** does nothing and no dial
 
 ## A round
 
-1. Pick a photo at random from the puzzle pool.
+1. Pick a photo at random from the puzzle pool, skipping any already served this cycle (see below).
 2. When it has loaded, read its pixel size and choose the grid.
 3. Cover it with squares. A click fades that one square out and removes it for the rest of the round. A fading square can't be clicked again.
 4. **Resmi Göster**, once confirmed, fades out every remaining square together.
-5. **Yeni Resim** picks another photo and builds a new grid. The same photo may come up again.
+5. **Yeni Resim** picks another unserved photo and builds a new grid.
+
+### No repeats until every photo has been shown
+
+Every photo is used before any comes back:
+
+- Keep a set of photo names already served in the current cycle. Pick at random only from photos not in that set.
+- A photo counts as served once its round starts, meaning it loaded and its grid was built.
+- When every photo in the current pool has been served, clear the set and start a new cycle.
+- At the start of a new cycle, don't pick the photo that was just shown, so the same photo never appears twice in a row. Exceptions: a pool of exactly one photo, or when the photo just shown is the only one that still loads. Repeating it beats an error message.
+- The pool can change between rounds (see [Puzzle pool](#puzzle-pool)). Compare against the current pool each time: a newly added photo is unserved, and names no longer in the pool no longer count toward finishing the cycle.
+- A photo that fails to load is skipped for the rest of the cycle, so it can't block the cycle from finishing.
+- The memory lives only in the page. Reloading the page, or opening it in another window, starts a fresh cycle.
 
 Never show a new photo before its covers are in place. Keep the photo and its backdrop hidden until the photo has loaded and the grid is built.
 

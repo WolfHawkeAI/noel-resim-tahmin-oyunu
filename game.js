@@ -32,6 +32,11 @@
   var listSource = null;      // 'server' once the nginx listing has worked
   var roundToken = 0;         // bumps on every new round; stale loads check it
 
+  // No repeats until every photo has been shown. Page memory only: a reload starts fresh.
+  var served = new Set();     // photos whose round started in this cycle
+  var failed = new Set();     // photos that failed to load in this cycle
+  var lastShown = null;       // never shown twice in a row (unless the pool has one photo)
+
   // ------------------------------------------------------------ photo pool
 
   function isPhotoName(name) {
@@ -148,6 +153,33 @@
 
   // ------------------------------------------------------------------- round
 
+  // Forget served/failed names that are no longer in the pool, so they
+  // don't count toward finishing the cycle.
+  function pruneToPool() {
+    var pool = new Set(photos);
+    [served, failed].forEach(function (set) {
+      set.forEach(function (name) { if (!pool.has(name)) set.delete(name); });
+    });
+  }
+
+  function startNewCycle() {
+    served.clear();
+    failed.clear();
+  }
+
+  // Unserved, not-failed photos; never the one just shown if there is any other.
+  // (Within a cycle the last photo is already served, so this only bites when a
+  // new cycle starts. If it is the only photo left that loads, it may repeat.)
+  function unservedPhotos(exclude) {
+    var list = photos.filter(function (name) {
+      return !served.has(name) && !failed.has(name) && !exclude.has(name);
+    });
+    if (list.length > 1) {
+      list = list.filter(function (name) { return name !== lastShown; });
+    }
+    return list;
+  }
+
   function newRound() {
     var token = ++roundToken;
     playfield.classList.add('is-loading');
@@ -155,16 +187,40 @@
 
     refreshPhotos().then(function () {
       if (token !== roundToken) return;
-      var candidates = photos.slice();
-      if (!candidates.length) {
+      if (!photos.length) {
         showMessage(MSG_NO_PHOTOS);
         return;
       }
+      pruneToPool();
+
+      var failedThisRound = new Set();
+      var restartedThisRound = false;
+      var triedLastShown = false;
+      var candidates = unservedPhotos(failedThisRound);
+      if (!candidates.length) {
+        startNewCycle();
+        restartedThisRound = true;
+        candidates = unservedPhotos(failedThisRound);
+      }
       tryNext();
 
-      // Pick at random; if a file fails to load, try another one.
+      // Pick at random; if a file fails to load, skip it for the rest of the cycle.
       function tryNext() {
         if (token !== roundToken) return;
+        if (!candidates.length && !restartedThisRound) {
+          // Everything left in this cycle failed to load: begin the next cycle,
+          // still skipping what failed just now.
+          startNewCycle();
+          failedThisRound.forEach(function (name) { failed.add(name); });
+          restartedThisRound = true;
+          candidates = unservedPhotos(failedThisRound);
+        }
+        if (!candidates.length && !triedLastShown && lastShown &&
+            photos.indexOf(lastShown) !== -1 && !failedThisRound.has(lastShown)) {
+          // Nothing else loads: repeating the last photo beats an error message.
+          triedLastShown = true;
+          candidates = [lastShown];
+        }
         if (!candidates.length) {
           showMessage(MSG_LOAD_FAILED);
           return;
@@ -175,6 +231,8 @@
         Promise.all([loadImage(url), coversReady]).then(function (results) {
           if (token !== roundToken) return;
           var img = results[0];
+          served.add(name);
+          lastShown = name;
           buildGrid(columnsFor(img.naturalWidth, img.naturalHeight));
           photoEl.src = url;
           backdropEl.src = url;
@@ -182,7 +240,11 @@
             if (token !== roundToken) return;
             playfield.classList.remove('is-loading');
           });
-        }, tryNext);
+        }, function () {
+          failed.add(name);
+          failedThisRound.add(name);
+          tryNext();
+        });
       }
     });
   }
