@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resim listesi - Gizli Resmi Tahmin Et</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.5rem;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #1a1210;
+      color: #f4ead8;
+    }
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.6rem;
+      font-weight: normal;
+    }
+    .note {
+      margin: 0 0 1.25rem;
+      color: #cbbba4;
+    }
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: flex-start;
+    }
+    figure {
+      margin: 0;
+      width: min(512px, 100%);
+    }
+    img {
+      display: block;
+      max-width: 512px;
+      max-height: 512px;
+      width: auto;
+      height: auto;
+      background: #2a211c;
+    }
+    figcaption {
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+      word-break: break-all;
+    }
+    .status { margin: 0; }
+  </style>
+</head>
+<body>
+  <h1>Resim listesi</h1>
+  <p class="note">Oyunu yöneten kişi için. Oyuncuların tahminini doğrulamak üzere kaydırın.</p>
+  <p class="status" id="status">Resimler yükleniyor…</p>
+  <div class="gallery" id="gallery"></div>
+
+  <script src="img/photos.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PICS_DIR = 'img/pics/';
+      var PHOTO_EXT = /\.(jpe?g|png|webp)$/i;
+      var CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+      var statusEl = document.getElementById('status');
+      var gallery = document.getElementById('gallery');
+
+      function isPhotoName(name) {
+        return typeof name === 'string' &&
+          name.charAt(0) !== '.' &&
+          name.indexOf('/') === -1 &&
+          !CONTROL_CHARS.test(name) &&
+          PHOTO_EXT.test(name);
+      }
+
+      function manifestList() {
+        var list = window.PUZZLE_PHOTOS;
+        return Array.isArray(list) ? list.filter(isPhotoName) : [];
+      }
+
+      function serverList() {
+        if (location.protocol === 'file:' || typeof fetch !== 'function') {
+          return Promise.resolve(null);
+        }
+        return fetch(PICS_DIR, { cache: 'no-store', headers: { Accept: 'application/json' } })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!Array.isArray(data)) return null;
+            return data
+              .filter(function (entry) { return entry && entry.type === 'file'; })
+              .map(function (entry) { return entry.name; })
+              .filter(isPhotoName);
+          })
+          .catch(function () { return null; });
+      }
+
+      function show(names) {
+        names = names.slice().sort();
+        gallery.textContent = '';
+        if (!names.length) {
+          statusEl.textContent = 'Henüz resim yok. img/pics klasörüne resim ekleyin.';
+          return;
+        }
+        statusEl.textContent = names.length + ' resim';
+        names.forEach(function (name) {
+          var figure = document.createElement('figure');
+          var img = document.createElement('img');
+          img.src = PICS_DIR + encodeURIComponent(name);
+          img.alt = name;
+          var caption = document.createElement('figcaption');
+          caption.textContent = name;
+          figure.appendChild(img);
+          figure.appendChild(caption);
+          gallery.appendChild(figure);
+        });
+      }
+
+      serverList().then(function (list) {
+        show(list || manifestList());
+      });
+    })();
+  </script>
+</body>
+</html>
